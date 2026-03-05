@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChatApp</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial;
+}
+
+body{
+background:#f0f2f5;
+display:flex;
+justify-content:center;
+}
+
+/* TELAS */
+
+.tela{
+width:100%;
+max-width:500px;
+padding:20px;
+}
+
+/* TITULO */
+
+h1{
+color:#007bff;
+text-align:center;
+margin-bottom:20px;
+}
+
+/* INPUTS */
+
+input{
+width:100%;
+padding:10px;
+margin-bottom:10px;
+border:1px solid #ccc;
+border-radius:6px;
+}
+
+/* BOTÕES */
+
+button{
+padding:10px;
+background:#007bff;
+color:white;
+border:none;
+border-radius:6px;
+cursor:pointer;
+}
+
+/* INICIO */
+
+.contact{
+background:white;
+padding:15px;
+border-left:4px solid #007bff;
+margin-top:10px;
+border-radius:8px;
+cursor:pointer;
+}
+
+.contact:hover{
+background:#eef6ff;
+}
+
+/* CHAT */
+
+#chatTela{
+display:none;
+padding:0;
+height:100vh;
+flex-direction:column;
+}
+
+.chat-container{
+display:flex;
+flex-direction:column;
+height:100%;
+background:white;
+}
+
+.topo{
+background:#007bff;
+color:white;
+padding:15px;
+display:flex;
+align-items:center;
+}
+
+.voltar{
+margin-right:10px;
+cursor:pointer;
+font-size:20px;
+}
+
+#chat{
+flex:1;
+overflow-y:auto;
+padding:15px;
+background:#f5f5f5;
+display:flex;
+flex-direction:column;
+gap:10px;
+}
+
+.msg{
+padding:10px;
+border-radius:10px;
+max-width:70%;
+}
+
+.eu{
+background:#007bff;
+color:white;
+align-self:flex-end;
+}
+
+.outro{
+background:white;
+border:1px solid #ddd;
+align-self:flex-start;
+}
+
+.msg-bar{
+display:flex;
+padding:10px;
+border-top:1px solid #ddd;
+}
+
+.msg-bar input{
+flex:1;
+margin:0;
+}
+
+.msg-bar button{
+margin-left:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+
+<div id="login" class="tela">
+
+<h1>ChatApp</h1>
+
+<input placeholder="email">
+<input placeholder="senha">
+<input placeholder="telefone">
+
+<button onclick="abrirInicio()">Entrar</button>
+
+</div>
+
+<!-- INICIO -->
+
+<div id="inicio" class="tela" style="display:none">
+
+<h1>ChatApp</h1>
+
+<input id="search" placeholder="Pesquisar contatos">
+
+<h2>Contatos</h2>
+
+<div class="contact" onclick="abrirChat('user1')">user1</div>
+<div class="contact" onclick="abrirChat('user2')">user2</div>
+
+</div>
+
+<!-- CHAT -->
+
+<div id="chatTela">
+
+<div class="chat-container">
+
+<div class="topo">
+<span class="voltar" onclick="voltar()">⬅</span>
+<span id="nomeContato"></span>
+</div>
+
+<div id="chat"></div>
+
+<div class="msg-bar">
+<input id="msg" placeholder="Digite uma mensagem">
+<button onclick="enviar()">Enviar</button>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let contatoAtual=""
+
+/* TROCAR TELAS */
+
+function abrirInicio(){
+
+document.getElementById("login").style.display="none"
+document.getElementById("inicio").style.display="block"
+
+}
+
+function abrirChat(nome){
+
+contatoAtual=nome
+
+document.getElementById("inicio").style.display="none"
+document.getElementById("chatTela").style.display="flex"
+
+document.getElementById("nomeContato").innerText=nome
+
+carregar()
+
+}
+
+function voltar(){
+
+document.getElementById("chatTela").style.display="none"
+document.getElementById("inicio").style.display="block"
+
+}
+
+/* ENVIAR */
+
+function enviar(){
+
+let input=document.getElementById("msg")
+let texto=input.value.trim()
+
+if(texto==="") return
+
+let chave="chat_"+contatoAtual
+
+let msgs=JSON.parse(localStorage.getItem(chave)) || []
+
+msgs.push(texto)
+
+localStorage.setItem(chave,JSON.stringify(msgs))
+
+input.value=""
+
+carregar()
+
+}
+
+/* CARREGAR CHAT */
+
+function carregar(){
+
+let chat=document.getElementById("chat")
+
+chat.innerHTML=""
+
+let chave="chat_"+contatoAtual
+
+let msgs=JSON.parse(localStorage.getItem(chave)) || []
+
+msgs.forEach(m=>{
+
+let div=document.createElement("div")
+
+div.className="msg eu"
+div.innerText=m
+
+chat.appendChild(div)
+
+})
+
+chat.scrollTop=chat.scrollHeight
+
+}
+
+/* PESQUISA */
+
+document.getElementById("search").addEventListener("input",function(){
+
+let texto=this.value.toLowerCase()
+
+let contatos=document.querySelectorAll(".contact")
+
+contatos.forEach(c=>{
+
+if(c.textContent.toLowerCase().includes(texto))
+c.style.display="block"
+else
+c.style.display="none"
+
+})
+
+})
+
+</script>
+
+</body>
+</html>
